@@ -20,13 +20,19 @@ func NewJSONStore(path string) *JSONStore {
 	return s
 }
 func (s *JSONStore) Save(ctx context.Context, value domain.Observation) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	if err := s.MemoryStore.Save(ctx, value); err != nil {
 		return err
 	}
 	return s.persistToDisk(ctx)
 }
 func (s *JSONStore) persistToDisk(ctx context.Context) error {
-	items, err := s.MemoryStore.List(context.Background())
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	items, err := s.MemoryStore.List(ctx)
 	if err != nil {
 		return err
 	}

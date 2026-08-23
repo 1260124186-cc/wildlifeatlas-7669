@@ -17,7 +17,10 @@ func (s *Service) Create(ctx context.Context, input domain.Observation) (domain.
 	input.CreatedAt = now
 	input.UpdatedAt = now
 	input.Reviews = nil
-	if err := s.repo.Save(context.Background(), input); err != nil {
+	if err := ctx.Err(); err != nil {
+		return domain.Observation{}, err
+	}
+	if err := s.repo.Save(ctx, input); err != nil {
 		return domain.Observation{}, domain.Wrap(domain.KindConflict, "saving observation", err)
 	}
 	return input, nil
