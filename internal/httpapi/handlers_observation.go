@@ -1,7 +1,6 @@
 package httpapi
 
 import (
-	"context"
 	"example.com/wildlifeatlas/internal/domain"
 	"net/http"
 	"time"
@@ -29,7 +28,7 @@ func (s *Server) searchObservations(w http.ResponseWriter, r *http.Request) {
 		writeError(w, err)
 		return
 	}
-	items, err := s.service.PublicSearch(context.Background(), filter)
+	items, err := s.service.PublicSearch(r.Context(), filter)
 	if err != nil {
 		writeError(w, err)
 		return

@@ -12,7 +12,7 @@ type Collection struct {
 }
 
 func (s *Service) Export(ctx context.Context, filter domain.Filter) ([]byte, error) {
-	items, err := s.PublicSearch(context.Background(), filter)
+	items, err := s.PublicSearch(ctx, filter)
 	if err != nil {
 		return nil, err
 	}

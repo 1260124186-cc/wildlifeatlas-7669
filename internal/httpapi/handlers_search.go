@@ -1,7 +1,6 @@
 package httpapi
 
 import (
-	"context"
 	"net/http"
 )
 
@@ -11,7 +10,7 @@ func (s *Server) exportCollection(w http.ResponseWriter, r *http.Request) {
 		writeError(w, err)
 		return
 	}
-	data, err := s.service.Export(context.Background(), filter)
+	data, err := s.service.Export(r.Context(), filter)
 	if err != nil {
 		writeError(w, err)
 		return
