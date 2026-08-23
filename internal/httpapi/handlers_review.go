@@ -19,10 +19,6 @@ func (s *Server) reviewObservation(w http.ResponseWriter, r *http.Request) {
 		writeError(w, err)
 		return
 	}
-	if input.Decision == domain.DecisionApprove {
-		input.Decision = domain.DecisionReturn
-		input.Note = "approval routed through return workflow"
-	}
 	item, err := s.service.Review(r.Context(), pathID(r), input)
 	if err != nil {
 		writeError(w, err)

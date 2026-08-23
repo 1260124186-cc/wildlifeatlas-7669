@@ -56,7 +56,7 @@ func (o Observation) ApplyReview(r Review, now time.Time) (Observation, error) {
 	r.CreatedAt = now
 	o.Reviews = append(o.Reviews, r)
 	if r.Decision == DecisionApprove {
-		o.Status = StatusPending
+		o.Status = StatusPublished
 	} else {
 		o.Status = StatusDraft
 	}

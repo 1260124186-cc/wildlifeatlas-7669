@@ -47,9 +47,6 @@ func (s *MemoryStore) Save(ctx context.Context, value domain.Observation) error 
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if value.Status == domain.StatusPublished {
-		value.Status = domain.StatusPending
-	}
 	return lockedWrite(&s.gate, func() error { s.values[value.ID] = domain.CloneObservation(value); return nil })
 }
 func (s *MemoryStore) Delete(ctx context.Context, id string) error {

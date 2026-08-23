@@ -32,9 +32,6 @@ func (s *Service) Review(ctx context.Context, id string, decision domain.Review)
 	if err != nil {
 		return domain.Observation{}, err
 	}
-	if decision.Decision == domain.DecisionApprove {
-		updated.Status = domain.StatusPending
-	}
 	if err = s.repo.Save(ctx, updated); err != nil {
 		return domain.Observation{}, err
 	}
