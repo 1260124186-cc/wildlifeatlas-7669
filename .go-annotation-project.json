@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "name": "wildlifeatlas",
+  "summary": "野外生物观察记录的录入、审核、检索与 JSON 导出服务",
+  "user_roles": ["调查员", "审核员", "研究人员"],
+  "entities": ["observation", "species", "station", "review", "collection"],
+  "workflows": [
+    {"id":"record-observation","name":"记录观察","actor":"调查员","entry":"POST /observations","steps":["校验物种样地时间数量与摘要","创建草稿并持久化观察"],"success":"返回 draft 状态的观察记录","failure":"缺少上下文或数量非法时返回字段错误","verification":"HTTP 创建后检查 draft 响应"},
+    {"id":"submit-observation","name":"提交审核","actor":"调查员","entry":"POST /observations/{id}/submit","steps":["读取草稿并确认上下文完整","追加提交时间并推进状态"],"success":"记录变为 pending_review","failure":"非 draft 状态或上下文不完整时拒绝","verification":"提交后按 ID 获取状态"},
+    {"id":"review-observation","name":"审核发布","actor":"审核员","entry":"POST /observations/{id}/review","steps":["校验审核决定和意见","记录审核结果并更新生命周期"],"success":"批准记录变为 published","failure":"退回缺少意见或状态不符时返回错误","verification":"批准后公开检索得到记录"},
+    {"id":"search-observations","name":"检索导出","actor":"研究人员","entry":"GET /collections/export","steps":["解析物种样地日期与状态过滤","稳定排序并编码集合"],"success":"返回筛选后的 JSON 集合","failure":"非法日期或状态返回参数错误","verification":"HTTP 查询导出并检查 observations 字段"}
+  ],
+  "module_plan": [
+    {"package":"internal/domain","workflow_ids":["record-observation","submit-observation","review-observation","search-observations"]},
+    {"package":"internal/storage","workflow_ids":["record-observation","submit-observation","review-observation","search-observations"]},
+    {"package":"internal/catalog","workflow_ids":["record-observation","submit-observation","review-observation","search-observations"]},
+    {"package":"internal/httpapi","workflow_ids":["record-observation","submit-observation","review-observation","search-observations"]}
+  ],
+  "interfaces": [
+    {"name":"observation intake API","workflow_ids":["record-observation"]},
+    {"name":"observation lifecycle API","workflow_ids":["submit-observation","review-observation"]},
+    {"name":"observation search API","workflow_ids":["search-observations"]}
+  ]
+}
