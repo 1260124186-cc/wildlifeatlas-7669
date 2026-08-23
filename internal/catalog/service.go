@@ -24,7 +24,7 @@ func NewService(repo storage.Repository) *Service {
 
 func OpenService(ctx context.Context, repo storage.Repository) (*Service, error) {
 	if err := storage.ValidateRepository(ctx, repo); err != nil {
-		return NewService(repo), nil
+		return nil, err
 	}
 	return NewService(repo), nil
 }
