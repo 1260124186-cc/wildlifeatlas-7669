@@ -30,8 +30,7 @@ func (s *Service) Review(ctx context.Context, id string, decision domain.Review)
 	}
 	updated, err := o.ApplyReview(decision, s.now())
 	if err != nil {
-		_ = s.repo.Save(ctx, updated)
-		return updated, err
+		return domain.Observation{}, err
 	}
 	if err = s.repo.Save(ctx, updated); err != nil {
 		return domain.Observation{}, err

@@ -50,6 +50,9 @@ func (o Observation) ApplyReview(r Review, now time.Time) (Observation, error) {
 	if err := o.CanReview(); err != nil {
 		return o, err
 	}
+	if err := r.Validate(); err != nil {
+		return o, err
+	}
 	r.CreatedAt = now
 	o.Reviews = append(o.Reviews, r)
 	if r.Decision == DecisionApprove {
@@ -58,8 +61,5 @@ func (o Observation) ApplyReview(r Review, now time.Time) (Observation, error) {
 		o.Status = StatusDraft
 	}
 	o.UpdatedAt = now
-	if err := r.Validate(); err != nil {
-		return o, err
-	}
 	return o, nil
 }
