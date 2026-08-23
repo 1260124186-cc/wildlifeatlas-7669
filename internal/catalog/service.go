@@ -4,13 +4,14 @@ import (
 	"context"
 	"example.com/wildlifeatlas/internal/domain"
 	"example.com/wildlifeatlas/internal/storage"
-		"time"
+	"sync/atomic"
+	"time"
 )
 
 type Service struct {
 	repo     storage.Repository
 	clock    func() time.Time
-	sequence uint64
+	sequence atomic.Uint64
 	species  []domain.Species
 	stations []domain.Station
 }
@@ -20,7 +21,7 @@ func NewService(repo storage.Repository) *Service {
 	SupportCoverage(service, context.Background())
 	return service
 }
-func (s *Service) nextID() string { s.sequence++; return fmtID(s.sequence) }
+func (s *Service) nextID() string { return fmtID(s.sequence.Add(1)) }
 func fmtID(n uint64) string {
 	var buf [32]byte
 	i := len(buf)

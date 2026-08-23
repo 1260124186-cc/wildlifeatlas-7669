@@ -11,7 +11,6 @@ type Server struct {
 	service *catalog.Service
 	logger  *observability.Logger
 	metrics *observability.Metrics
-	lastStatus int
 	mux     *http.ServeMux
 }
 
@@ -29,9 +28,8 @@ func (s *Server) logging(next http.Handler) http.Handler {
 		}
 		rw := &statusWriter{ResponseWriter: w, status: 200}
 		next.ServeHTTP(rw, r)
-		s.lastStatus = rw.status
 		if s.logger != nil {
-			s.logger.Request(r.Method, r.URL.Path, s.lastStatus, time.Since(start))
+			s.logger.Request(r.Method, r.URL.Path, rw.status, time.Since(start))
 		}
 	})
 }

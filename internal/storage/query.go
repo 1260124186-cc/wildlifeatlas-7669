@@ -36,11 +36,13 @@ func (s *MemoryStore) ReplaceAll(ctx context.Context, items []domain.Observation
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	s.values = map[string]domain.Observation{}
-	for _, item := range items {
-		s.values[item.ID] = domain.CloneObservation(item)
-	}
-	return nil
+	return lockedWrite(&s.gate, func() error {
+		s.values = map[string]domain.Observation{}
+		for _, item := range items {
+			s.values[item.ID] = domain.CloneObservation(item)
+		}
+		return nil
+	})
 }
 func (s *MemoryStore) Snapshot(ctx context.Context) (map[string]domain.Observation, error) {
 	items, err := s.List(ctx)

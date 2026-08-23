@@ -26,15 +26,15 @@ func (s *JSONStore) Save(ctx context.Context, value domain.Observation) error {
 	return s.persistToDisk(ctx)
 }
 func (s *JSONStore) persistToDisk(ctx context.Context) error {
-	items, err := s.MemoryStore.List(ctx)
-	if err != nil {
-		return err
-	}
-	data, err := encodeSnapshot(items)
-	if err != nil {
-		return err
-	}
 	return lockedWrite(&s.persist, func() error {
+		items, err := s.MemoryStore.List(ctx)
+		if err != nil {
+			return err
+		}
+		data, err := encodeSnapshot(items)
+		if err != nil {
+			return err
+		}
 		if s.path == "" {
 			return nil
 		}
