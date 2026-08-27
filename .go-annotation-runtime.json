@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "shape": "backend",
+  "service": {
+    "command": "go run ./cmd/wildlifeatlas --addr 127.0.0.1:18081 --data /tmp/wildlifeatlas-audit.json",
+    "startup_timeout_seconds": 25,
+    "health": {
+      "url": "http://127.0.0.1:18081/healthz",
+      "method": "GET",
+      "status": 200,
+      "contains": "ok"
+    },
+    "api": {
+      "url": "http://127.0.0.1:18081/observations",
+      "method": "GET",
+      "status": 200,
+      "contains": "observations"
+    }
+  },
+  "workflow_checks": [
+    {
+      "workflow_id": "record-observation",
+      "url": "http://127.0.0.1:18081/observations",
+      "method": "POST",
+      "status": 201,
+      "body": "{\"species\":\"Corvus corone\",\"common_name\":\"乌鸦\",\"station\":\"north-meadow\",\"observed_at\":\"2026-08-20T08:30:00Z\",\"count\":3,\"summary\":\"Three birds feeding near the alder grove\",\"evidence\":[\"field-note-audit\"]}",
+      "contains": "draft"
+    },
+    {
+      "workflow_id": "submit-observation",
+      "url": "http://127.0.0.1:18081/observations/obs-000001/submit",
+      "method": "POST",
+      "status": 200,
+      "body": "{}",
+      "contains": "pending_review"
+    },
+    {
+      "workflow_id": "review-observation",
+      "url": "http://127.0.0.1:18081/observations/obs-000001/review",
+      "method": "POST",
+      "status": 200,
+      "body": "{\"decision\":\"approve\",\"reviewer\":\"audit-bot\"}",
+      "contains": "published"
+    },
+    {
+      "workflow_id": "search-observations",
+      "url": "http://127.0.0.1:18081/collections/export?status=published",
+      "method": "GET",
+      "status": 200,
+      "contains": "observations"
+    }
+  ]
+}
