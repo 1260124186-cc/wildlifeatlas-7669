@@ -18,7 +18,7 @@ func writeError(w http.ResponseWriter, err error) {
 	if errors.As(err, &de) {
 		switch de.Kind {
 		case domain.KindValidation:
-			status = http.StatusConflict
+			status = http.StatusBadRequest
 		case domain.KindNotFound:
 			status = http.StatusNotFound
 		case domain.KindState, domain.KindConflict:

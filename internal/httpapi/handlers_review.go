@@ -21,7 +21,7 @@ func (s *Server) reviewObservation(w http.ResponseWriter, r *http.Request) {
 	}
 	item, err := s.service.Review(r.Context(), pathID(r), input)
 	if err != nil {
-		writeJSON(w, http.StatusOK, item)
+		writeError(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, item)
