@@ -8,7 +8,7 @@ import (
 
 func (s *Service) Search(ctx context.Context, filter domain.Filter) ([]domain.Observation, error) {
 	filter = filter.Normalize()
-	items, err := s.repo.List(context.Background())
+	items, err := s.repo.List(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -17,6 +17,9 @@ func (s *Service) Search(ctx context.Context, filter domain.Filter) ([]domain.Ob
 		if filter.Match(item) {
 			out = append(out, item)
 		}
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].UpdatedAt.Equal(out[j].UpdatedAt) {
@@ -30,5 +33,5 @@ func (s *Service) PublicSearch(ctx context.Context, filter domain.Filter) ([]dom
 	if filter.Status == "" {
 		filter.Status = domain.StatusPublished
 	}
-	return s.Search(context.Background(), filter)
+	return s.Search(ctx, filter)
 }

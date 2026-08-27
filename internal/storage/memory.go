@@ -20,14 +20,18 @@ func (s *MemoryStore) List(ctx context.Context) ([]domain.Observation, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	return lockedRead(&s.gate, func() []domain.Observation {
+	items := lockedRead(&s.gate, func() []domain.Observation {
 		out := make([]domain.Observation, 0, len(s.values))
 		for _, v := range s.values {
 			out = append(out, domain.CloneObservation(v))
 		}
 		domain.SortObservations(out)
 		return out
-	}), nil
+	})
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 func (s *MemoryStore) Get(ctx context.Context, id string) (domain.Observation, error) {
 	if err := ctx.Err(); err != nil {
@@ -37,6 +41,9 @@ func (s *MemoryStore) Get(ctx context.Context, id string) (domain.Observation, e
 		v, ok := s.values[id]
 		return lookupResult{value: domain.CloneObservation(v), ok: ok}
 	})
+	if err := ctx.Err(); err != nil {
+		return domain.Observation{}, err
+	}
 	value, ok := result.value, result.ok
 	if !ok {
 		return domain.Observation{}, domain.NotFound("observation not found")
