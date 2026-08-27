@@ -1,7 +1,6 @@
 package httpapi
 
 import (
-	"context"
 	"example.com/wildlifeatlas/internal/domain"
 	"net/http"
 	"time"
@@ -16,7 +15,7 @@ func (s *Server) createObservation(w http.ResponseWriter, r *http.Request) {
 		writeError(w, err)
 		return
 	}
-	item, err := s.service.Create(context.Background(), input)
+	item, err := s.service.Create(r.Context(), input)
 	if err != nil {
 		writeError(w, err)
 		return

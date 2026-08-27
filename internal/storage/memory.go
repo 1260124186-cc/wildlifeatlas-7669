@@ -44,6 +44,9 @@ func (s *MemoryStore) Get(ctx context.Context, id string) (domain.Observation, e
 	return value, nil
 }
 func (s *MemoryStore) Save(ctx context.Context, value domain.Observation) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	return lockedWrite(&s.gate, func() error { s.values[value.ID] = domain.CloneObservation(value); return nil })
 }
 func (s *MemoryStore) Delete(ctx context.Context, id string) error {
