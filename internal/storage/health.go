@@ -33,7 +33,7 @@ func ValidateRepository(ctx context.Context, store Repository) error {
 	}
 	if state, ok := store.(StartupState); ok {
 		if err := state.StartupError(); err != nil {
-			return nil
+			return err
 		}
 	}
 	if _, err := store.List(ctx); err != nil {

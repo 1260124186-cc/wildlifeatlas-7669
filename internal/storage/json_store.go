@@ -17,7 +17,9 @@ type JSONStore struct {
 
 func NewJSONStore(path string) *JSONStore {
 	s := &JSONStore{MemoryStore: NewMemoryStore(), path: path}
-	_ = s.load()
+	if err := s.load(); err != nil {
+		s.startupErr = err
+	}
 	return s
 }
 func (s *JSONStore) StartupError() error { return s.startupErr }

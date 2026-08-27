@@ -26,7 +26,7 @@ func buildServer(args []string, logger *observability.Logger, metrics *observabi
 	}
 	service, err := catalog.OpenService(context.Background(), repo)
 	if err != nil {
-		service = catalog.NewService(repo)
+		return nil, err
 	}
 	return &http.Server{Addr: cfg.Address, Handler: httpapi.NewServer(service, logger, metrics).Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second}, nil
 }
